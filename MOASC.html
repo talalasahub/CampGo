@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CampGo - متجر المخيم</title>
+
+<style>
+body{
+    margin:0;
+    font-family: Arial, sans-serif;
+    background: linear-gradient(180deg,#f7f9ff,#eef3ff);
+}
+
+/* HEADER */
+header{
+    background: linear-gradient(135deg,#00a3ff,#0066ff);
+    color:white;
+    text-align:center;
+    padding:20px;
+    border-bottom-left-radius:20px;
+    border-bottom-right-radius:20px;
+    box-shadow:0 5px 15px rgba(0,0,0,0.15);
+}
+
+.logo{
+    width:70px;
+    height:70px;
+    background:white;
+    border-radius:15px;
+    margin:auto;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    overflow:hidden;
+}
+
+.logo img{
+    width:100%;
+}
+
+h1{
+    margin:10px 0 5px;
+}
+
+.subtitle{
+    font-size:14px;
+    opacity:0.9;
+}
+
+/* PRODUCTS */
+.container{
+    padding:10px;
+}
+
+.products{
+    display:grid;
+    grid-template-columns:repeat(auto-fill,minmax(150px,1fr));
+    gap:12px;
+}
+
+.card{
+    background:white;
+    border-radius:15px;
+    padding:10px;
+    text-align:center;
+    box-shadow:0 3px 10px rgba(0,0,0,0.08);
+    transition:0.2s;
+}
+
+.card:hover{
+    transform:scale(1.02);
+}
+
+.card img{
+    width:100%;
+    height:100px;
+    object-fit:cover;
+    border-radius:12px;
+}
+
+.price{
+    color:#0066ff;
+    font-weight:bold;
+}
+
+button{
+    background:#0066ff;
+    color:white;
+    border:none;
+    padding:6px;
+    border-radius:10px;
+    cursor:pointer;
+    width:100%;
+}
+
+/* CART */
+.cart{
+    position:sticky;
+    bottom:0;
+    background:white;
+    padding:12px;
+    border-top-left-radius:20px;
+    border-top-right-radius:20px;
+    box-shadow:0 -5px 15px rgba(0,0,0,0.1);
+}
+
+.item{
+    display:flex;
+    justify-content:space-between;
+    margin:5px 0;
+}
+
+.qty-btn{
+    background:#eee;
+    border:none;
+    padding:3px 8px;
+    margin:0 3px;
+    border-radius:6px;
+}
+
+.order{
+    width:100%;
+    background:#25D366;
+    color:white;
+    padding:12px;
+    border:none;
+    border-radius:12px;
+    font-size:16px;
+    margin-top:10px;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <div class="logo">
+        <!-- 🔥 ضع اللوجو هنا -->
+        <img src="logo.png">
+    </div>
+    <h1>CampGo 🛒</h1>
+    <div class="subtitle">متجر المخيم - توصيل سريع خلال 20 دقيقة</div>
+</header>
+
+<div class="container">
+    <div class="products" id="products"></div>
+</div>
+
+<div class="cart">
+    <h3>🧾 سلة الطلب</h3>
+    <div id="cart"></div>
+    <button class="order" onclick="send()">اطلب الآن عبر واتساب</button>
+</div>
+
+<script>
+const PHONE = "3556XXXXXXXX"; // 🔥 غير رقمك
+
+const products = [
+{name:"ماء", price:0.5, img:"https://images.unsplash.com/photo-1564415315949-7a0c4c73c3c7"},
+{name:"عصير", price:1, img:"https://images.unsplash.com/photo-1600271886742-f049cd451bba"},
+{name:"شوكولاتة", price:0.9, img:"https://images.unsplash.com/photo-1581404917879-1a62c66b8e39"},
+{name:"بطاطس", price:1, img:"https://images.unsplash.com/photo-1585238342028-78d387f4a707"},
+{name:"بسكويت", price:0.8, img:"https://images.unsplash.com/photo-1586985289688-ca3cf47d3e6e"},
+{name:"نودلز", price:1.2, img:"https://images.unsplash.com/photo-1589307004394-3d2c2e0f2a72"},
+{name:"قهوة", price:1, img:"https://images.unsplash.com/photo-1509042239860-f550ce710b93"},
+{name:"شاي", price:1, img:"https://images.unsplash.com/photo-1544787219-7f47ccb76574"}
+];
+
+let cart = {};
+
+function render(){
+    let html="";
+    products.forEach((p,i)=>{
+        html+=`
+        <div class="card">
+            <img src="${p.img}">
+            <h4>${p.name}</h4>
+            <div class="price">${p.price}€</div>
+            <button onclick="add(${i})">أضف للسلة</button>
+        </div>`;
+    });
+    document.getElementById("products").innerHTML=html;
+}
+
+function add(i){
+    let name = products[i].name;
+    if(!cart[name]) cart[name]={price:products[i].price,qty:0};
+    cart[name].qty++;
+    showCart();
+}
+
+function change(name,val){
+    cart[name].qty+=val;
+    if(cart[name].qty<=0) delete cart[name];
+    showCart();
+}
+
+function showCart(){
+    let html="";
+    for(let n in cart){
+        html+=`
+        <div class="item">
+            <div>${n} (${cart[n].price}€)</div>
+            <div>
+                <button class="qty-btn" onclick="change('${n}',1)">+</button>
+                ${cart[n].qty}
+                <button class="qty-btn" onclick="change('${n}',-1)">-</button>
+            </div>
+        </div>`;
+    }
+    document.getElementById("cart").innerHTML=html || "السلة فارغة";
+}
+
+function send(){
+    if(Object.keys(cart).length===0){
+        alert("السلة فارغة");
+        return;
+    }
+
+    let msg="🛒 طلب جديد:%0A%0A";
+    for(let n in cart){
+        msg+=`- ${n} × ${cart[n].qty}%0A`;
+    }
+
+    window.open(`https://wa.me/${PHONE}?text=${msg}`,"_blank");
+}
+
+render();
+</script>
+
+</body>
+</html>
